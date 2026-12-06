@@ -4,18 +4,70 @@ This repo contains the source code for examples that show how to use the LabVIEW
 These examples do not go through any build process, you can simply copy them to a system that has the necessary
 software installed.
 
+The examples use the v2 Data Store API through the LabVIEW v2 client. They don't run against the v1 client.
+
 ## Required Software
 
 1. LabVIEW 2026 Q3 (or newer)
-2. NI Measurement Data Services 26Q3
+2. NI Measurement Data Services with the LabVIEW v2 client
    - NI Measurement Data Services is installed as a recommended install when installing LabVIEW.
-   - These examples are not compatible with versions older than NI Measurement Data Services 26Q3.
+   - The installer must deliver `vi.lib\Plug-In SDKs\Clients\Data Store V2\Data Store V2 Client.lvlibp` and
+     `vi.lib\Plug-In SDKs\Clients\Metadata Store V1\Metadata Store Client.lvlibp`. Without the v2 client, the
+     examples open with missing subVIs.
 
 ## Running the Examples
 
 1. Clone or download this repository, specifically the contents of the `Examples` directory.
 2. Open an example project and VI and run it.
 
-## Note
+You don't configure a service address. The client finds the Data Store service through NI Discovery.
 
-Each these examples calls [Initialize Data Store Paths.vi](https://github.com/ni/datastore-labview/blob/main/Examples/Common/Initialize%20Data%20Store%20Paths.vi) at its start.  This VI sets environment variables localized to the LabVIEW process which cause MDS to temporarily write to the Examples directory of this repo instead of the default data store.
+## Service configuration
+
+Each example calls
+[Initialize Data Store Paths.vi](https://github.com/ni/datastore-labview/blob/main/Examples/Common/Initialize%20Data%20Store%20Paths.vi)
+at its start and
+[Restore Data Store Paths.vi](https://github.com/ni/datastore-labview/blob/main/Examples/Common/Restore%20Data%20Store%20Paths.vi)
+at its end. Initialize Data Store Paths.vi sets these environment variables for the LabVIEW process:
+
+| Variable                                                 | Value                             |
+| -------------------------------------------------------- | --------------------------------- |
+| `NIDISCOVERY_CLUSTERID`                                  | `ni_mds_v2_examples`              |
+| `NIDATASTORE_APIMODE`                                    | `v2`                              |
+| `NIDATASTORE_V2DATASTORESETTINGS__SQLITEDATABASEPATH`    | `Examples\temp_data\DataStore.db` |
+| `NIDATASTORE_V2DATASTORESETTINGS__DATAFILESDIRECTORY`    | `Examples\temp_data\DataFiles`    |
+| `NIDATASTORE_V2DATASTORESETTINGS__INGESTDIRECTORY`       | `Examples\temp_data\Ingest`       |
+| `NIDATASTORE_V2DATASTORESETTINGS__FAILEDINGESTDIRECTORY` | `Examples\temp_data\FailedIngest` |
+
+The cluster ID makes NI Discovery start a separate Data Store service for the examples. That service runs the v2 API
+and writes to `Examples\temp_data` instead of your default data store. To run the examples against your own service,
+start it with `NIDATASTORE_APIMODE=v2` and remove the two calls.
+
+## Examples
+
+| Example                        | Shows                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `Overview`                     | Metadata, a test result, a step, and a waveform measurement, read back            |
+| `Capture System Configuration` | Linking the hardware, software, station, and operator to a test result            |
+| `Extension Attributes`         | Metadata extension attributes and schemas, and querying measurements              |
+| `Alias`                        | Creating, resolving, and deleting metadata aliases                                |
+| `Query`                        | Creating data from a sequence file and querying steps, measurements, and metadata |
+| `Test Result Lifecycle`        | Step hierarchy, conditions, an update with a mask, and an expected error          |
+
+## Notes on the v2 API
+
+- Steps are flat. A child step names its parent through `parent step id`; Get Step and Query Steps return it.
+  `Test Result Lifecycle.vi` creates a parent step and a child step.
+- The LabVIEW client creates each resource with its own call and references metadata only by ID or alias. It
+  can't create metadata, steps, or measurements inline inside a test result. Create metadata first with the
+  Metadata Store client, then pass its ID or alias in fields such as `operator id`. Create steps and measurements
+  with Create Step and Create Measurement, naming their parent.
+- Conditions belong to a step. Add one with Add Condition and read it with Get Condition Value. The v2 API has no
+  condition query.
+- An update changes only the fields you wire to `fields` (the update mask). If `fields` isn't wired, the update
+  sends every updatable field.
+- The v2 service stores extension data on test results, steps, and measurements as a JSON object, and it rejects a
+  `schema id` on them. The LabVIEW v2 client doesn't send extension data for them. Extension attributes and schemas
+  still apply to metadata, as `Extension Attributes.vi` shows.
+- Delete Test Result refuses a test result that has steps unless `force` is TRUE. `Test Result Lifecycle.vi` shows
+  that refusal as an expected error and then deletes with `force`.
