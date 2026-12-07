@@ -55,6 +55,7 @@ start it with `NIDATASTORE_APIMODE=v2` and remove the two calls.
 | `Test Result Lifecycle`        | Step hierarchy, conditions, an update with a mask, and an expected error          |
 | `Metadata Links`               | Linking and unlinking metadata on an existing test result and measurement         |
 | `Batch Create`                 | Creating several steps and measurements with one call each                        |
+| `Update and Delete`            | Renaming and deleting a step and a measurement                                    |
 
 ## Notes on the v2 API
 
@@ -72,7 +73,11 @@ start it with `NIDATASTORE_APIMODE=v2` and remove the two calls.
 - Create Step (Batch) and Batch Create Measurements create several resources in one call. Batch Create Measurements
   pairs the `measurements` and `values` arrays by index. `Batch Create.vi` shows both.
 - An update changes only the fields you wire to `fields` (the update mask). If `fields` isn't wired, the update
-  sends every updatable field.
+  sends every updatable field, so start from the resource you read or created and change only what you need.
+  `Test Result Lifecycle.vi` updates with a mask; `Update and Delete.vi` renames a step and a measurement
+  without one.
+- Delete Step and Delete Measurement remove a step or a measurement; Get on a deleted resource returns an error.
+  `Update and Delete.vi` shows both and handles that error.
 - The v2 service stores extension data on test results, steps, and measurements as a JSON object, and it rejects a
   `schema id` on them. The LabVIEW v2 client doesn't send extension data for them. Extension attributes and schemas
   still apply to metadata, as `Extension Attributes.vi` shows.
