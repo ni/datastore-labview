@@ -53,6 +53,8 @@ start it with `NIDATASTORE_APIMODE=v2` and remove the two calls.
 | `Alias`                        | Creating, resolving, and deleting metadata aliases                                |
 | `Query`                        | Creating data from a sequence file and querying steps, measurements, and metadata |
 | `Test Result Lifecycle`        | Step hierarchy, conditions, an update with a mask, and an expected error          |
+| `Metadata Links`               | Linking and unlinking metadata on an existing test result and measurement         |
+| `Batch Create`                 | Creating several steps and measurements with one call each                        |
 
 ## Notes on the v2 API
 
@@ -62,8 +64,13 @@ start it with `NIDATASTORE_APIMODE=v2` and remove the two calls.
   can't create metadata, steps, or measurements inline inside a test result. Create metadata first with the
   Metadata Store client, then pass its ID or alias in fields such as `operator id`. Create steps and measurements
   with Create Step and Create Measurement, naming their parent.
-- Conditions belong to a step. Add one with Add Condition and read it with Get Condition Value. The v2 API has no
-  condition query.
+- Conditions belong to a step. Add one with Add Condition, read it with Get Condition Value, and remove it with
+  Remove Condition. The v2 API has no condition query.
+- To link metadata after a test result or measurement exists, use Add Test Result Metadata or Add Measurement
+  Metadata; Remove Test Result Metadata and Remove Measurement Metadata unlink it. A measurement can only link
+  metadata that its test result links. `Metadata Links.vi` shows the order.
+- Create Step (Batch) and Batch Create Measurements create several resources in one call. Batch Create Measurements
+  pairs the `measurements` and `values` arrays by index. `Batch Create.vi` shows both.
 - An update changes only the fields you wire to `fields` (the update mask). If `fields` isn't wired, the update
   sends every updatable field.
 - The v2 service stores extension data on test results, steps, and measurements as a JSON object, and it rejects a
