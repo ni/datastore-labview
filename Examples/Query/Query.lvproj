@@ -19,7 +19,19 @@
 		<Item Name="Query Metadata.vi" Type="VI" URL="../Query Metadata.vi"/>
 		<Item Name="Query Steps.vi" Type="VI" URL="../Query Steps.vi"/>
 		<Item Name="README.txt" Type="Document" URL="../README.txt"/>
-		<Item Name="Dependencies" Type="Dependencies"/>
+		<Item Name="Dependencies" Type="Dependencies">
+			<Item Name="Create Hardware Items and Aliases.vi" Type="VI" URL="../Create Hardware Items and Aliases.vi"/>
+			<Item Name="Create Metadata and Aliases.vi" Type="VI" URL="../Create Metadata and Aliases.vi"/>
+			<Item Name="Create Operators and Aliases.vi" Type="VI" URL="../Create Operators and Aliases.vi"/>
+			<Item Name="Create Software Items and Aliases.vi" Type="VI" URL="../Create Software Items and Aliases.vi"/>
+			<Item Name="Create Test Stations and Aliases.vi" Type="VI" URL="../Create Test Stations and Aliases.vi"/>
+			<Item Name="Create UUT Instances and Aliases.vi" Type="VI" URL="../Create UUT Instances and Aliases.vi"/>
+			<Item Name="Create UUTs and Aliases.vi" Type="VI" URL="../Create UUTs and Aliases.vi"/>
+			<Item Name="Initialize Data Store Paths.vi" Type="VI" URL="../../Common/Initialize Data Store Paths.vi"/>
+			<Item Name="Restore Data Store Paths.vi" Type="VI" URL="../../Common/Restore Data Store Paths.vi"/>
+			<Item Name="Test Result Info.ctl" Type="VI" URL="../Test Result Info.ctl"/>
+			<Item Name="Write Environment Variable.vi" Type="VI" URL="../../Common/Write Environment Variable.vi"/>
+		</Item>
 		<Item Name="Build Specifications" Type="Build"/>
 	</Item>
 </Project>
