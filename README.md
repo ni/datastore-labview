@@ -43,11 +43,34 @@ The cluster ID makes NI Discovery start a separate Data Store service for the ex
 and writes to `Examples\temp_data` instead of your default data store. To run the examples against your own service,
 start it with `NIDATASTORE_APIMODE=v2` and remove the two calls.
 
+## How Measurement Data Services is organized
+
+Measurement Data Services stores test data in two services, and each has its own LabVIEW client.
+
+```text
+Metadata Store (Metadata Store Client.lvlibp)
+  Describes who and what ran the test: operators, test stations, hardware items,
+  software items, test adapters, UUTs, UUT instances, tests, test descriptions,
+  extension schemas, and aliases.
+
+Data Store (Data Store V2 Client.lvlibp)
+  Stores the results:
+  test result                  one run of a test on a UUT instance
+  └── step                     a part of the run; steps can name a parent step
+      ├── measurement          a value (scalar, array, XY, waveform, ...) with optional limits
+      └── condition            a setting the step ran under, such as a supply voltage
+```
+
+Test results, steps, and measurements refer to metadata by ID or alias. Create the metadata first with the Metadata
+Store client, then pass its ID or alias when you create the test result. Then create steps, measurements, and
+conditions with the Data Store client, passing the ID of the parent each one belongs to.
+
 ## Examples
 
 | Example                        | Shows                                                                             |
 | ------------------------------ | --------------------------------------------------------------------------------- |
 | `Overview`                     | Metadata, a test result, a step, and a waveform measurement, read back            |
+| `Measurement Values`           | Measurements of several value types, and limits, read back                        |
 | `Capture System Configuration` | Linking the hardware, software, station, and operator to a test result            |
 | `Extension Attributes`         | Metadata extension attributes and schemas, and querying measurements              |
 | `Alias`                        | Creating, resolving, and deleting metadata aliases                                |
@@ -67,6 +90,10 @@ start it with `NIDATASTORE_APIMODE=v2` and remove the two calls.
   with Create Step and Create Measurement, naming their parent.
 - Conditions belong to a step. Add one with Add Condition, read it with Get Condition Value, and remove it with
   Remove Condition. The v2 API has no condition query.
+- Create Measurement and Read Measurement Value are polymorphic: pick the instance for the value type, such as DBL,
+  Boolean, String, DBL Array, XY, DBL Spectrum, or Digital Waveform. Wire `limits` on Create Measurement to store
+  lower and upper limits with the value; Read Measurement Value returns them. `Measurement Values.vi` shows several
+  types and limits.
 - To link metadata after a test result or measurement exists, use Add Test Result Metadata or Add Measurement
   Metadata; Remove Test Result Metadata and Remove Measurement Metadata unlink it. A measurement can only link
   metadata that its test result links. `Metadata Links.vi` shows the order.
