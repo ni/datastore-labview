@@ -13,6 +13,8 @@
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
 		<Item Name="Measurement Values.vi" Type="VI" URL="../Measurement Values.vi"/>
+		<Item Name="Measurement Values_States.ctl" Type="VI" URL="../Measurement Values_States.ctl"/>
+		<Item Name="State Data.ctl" Type="VI" URL="../State Data.ctl"/>
 		<Item Name="Dependencies" Type="Dependencies"/>
 		<Item Name="Build Specifications" Type="Build"/>
 	</Item>
